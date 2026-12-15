@@ -172,64 +172,24 @@ function appearanceSection(settings) {
 // ------------------------------------------------------------------ app updates
 // One live section at a time; the state comes from the main process ('app-update' events).
 let updatesBody = null;
-let tokenBody = null;
 let updatesListening = false; // subscribed on first use: app.js (which owns store) imports this module
 
 function updatesSection(settings, save) {
   if (!updatesListening) {
     updatesListening = true;
-    store.on('appUpdate', (st) => {
-      if (updatesBody && updatesBody.isConnected) renderUpdates(updatesBody, st);
-      if (tokenBody && tokenBody.isConnected && tokenBody._hasToken !== Boolean(st.hasToken)) renderToken(tokenBody, st);
-    });
+    store.on('appUpdate', (st) => { if (updatesBody && updatesBody.isConnected) renderUpdates(updatesBody, st); });
   }
   updatesBody = h('div');
-  tokenBody = h('div.field', { style: { marginTop: '16px' } });
   renderUpdates(updatesBody, store.appUpdate || { status: 'idle' });
-  renderToken(tokenBody, store.appUpdate || {});
   call('appUpdateState').then((st) => store.set('appUpdate', st)).catch(() => {});
   const auto = h('input', { type: 'checkbox', checked: settings.autoCheckAppUpdates !== false });
   auto.addEventListener('change', () => save({ autoCheckAppUpdates: auto.checked }));
   return h('section#updates',
     h('h2', 'App updates'),
     updatesBody,
-    tokenBody,
     h('div.field', { style: { marginTop: '14px' } },
       h('label.check', auto, 'Check for app updates when the app starts'),
       h('div.hint', 'New versions come from the GitHub releases of SouthAsh1/Factorio-Mod-Organizer. Nothing is downloaded until you click Download.')));
-}
-
-// The repository is private, so GitHub only shows its releases to a token that can read it.
-function renderToken(el, st) {
-  el._hasToken = Boolean(st.hasToken);
-  const disabled = st.status === 'disabled';
-  const input = h('input.input', { type: 'password', autocomplete: 'off', spellcheck: false, disabled,
-    placeholder: st.hasToken ? 'Saved. Paste a new token to replace it' : 'github_pat_…', style: { width: '360px' } });
-  const saveBtn = h('button.btn', { type: 'button', disabled }, icon('check', 15), 'Save token');
-  const status = h('span.hint', { style: { marginLeft: '4px' } });
-  const submit = async () => {
-    const t = input.value.trim();
-    if (!t) { input.focus(); return; }
-    saveBtn.disabled = true; status.textContent = 'Checking with GitHub…';
-    try {
-      store.set('appUpdate', await call('setGithubToken', t));
-      input.value = '';
-      toast('GitHub token saved', 'success');
-    } catch (e) {
-      status.textContent = '';
-      errorToast(e);
-    } finally { saveBtn.disabled = disabled; if (status.textContent.startsWith('Checking')) status.textContent = ''; }
-  };
-  saveBtn.addEventListener('click', submit);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  const removeBtn = st.hasToken ? h('button.btn.ghost', { type: 'button', on: { click: async () => {
-    if (!await confirmDialog('Remove GitHub token?', 'The app will no longer be able to see new versions while the repository is private.', 'Remove')) return;
-    try { store.set('appUpdate', await call('setGithubToken', null)); toast('GitHub token removed', 'info'); } catch (e) { errorToast(e); }
-  } } }, icon('trash', 14), 'Remove') : null;
-  clear(el).append(
-    h('label', 'GitHub access token', st.hasToken ? h('span.badge.green', { style: { marginLeft: '8px' } }, 'saved') : null),
-    h('div.btn-row', input, saveBtn, removeBtn, status),
-    h('div.hint', 'The repository is private, so update checks need a token that can read it. Create a fine-grained token on GitHub (Settings → Developer settings → Personal access tokens), with access to only SouthAsh1/Factorio-Mod-Organizer and the "Contents: Read-only" permission. It is stored encrypted on this PC and only sent to GitHub.'));
 }
 
 function renderUpdates(el, st) {

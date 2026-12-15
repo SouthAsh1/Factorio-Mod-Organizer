@@ -63,7 +63,6 @@ const api = {
   appUpdateCheck: () => api.appUpdateState(),
   appUpdateDownload: () => api.appUpdateState(),
   appUpdateInstall: () => false,
-  setGithubToken: () => { throw new Error('Not available in the preview.'); },
   updateSettings: (p) => manager.updateSettings(p),
   scanMods: async () => { await manager.scanMods(); return manager.modsState(); },
   modsState: () => manager.modsState(),

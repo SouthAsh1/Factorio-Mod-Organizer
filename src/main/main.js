@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell, session, clipboard, screen, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, clipboard, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -20,16 +20,6 @@ let updater = null; // app self-update (updater.js)
 
 function send(channel, data) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, data);
-}
-
-function encryptSecret(text) {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows could not encrypt the token, so it was not saved.');
-  return safeStorage.encryptString(text).toString('base64');
-}
-
-function decryptSecret(stored) {
-  if (!stored) return null;
-  try { return safeStorage.decryptString(Buffer.from(stored, 'base64')); } catch { return null; }
 }
 
 function toast(message, kind = 'info') {
@@ -187,20 +177,6 @@ const api = {
   appUpdateCheck: () => updater.check(),
   appUpdateDownload: () => updater.download(),
   appUpdateInstall: () => updater.install(),
-  /** GitHub token for the private repository: checked, then stored encrypted (Windows DPAPI), never sent to the UI. */
-  setGithubToken: async (token) => {
-    const t = String(token || '').trim();
-    if (!t) {
-      manager.settings.update({ githubToken: null });
-      updater.setToken(null);
-      return updater.getState();
-    }
-    const { checkToken } = require('./updater');
-    await checkToken(t);
-    manager.settings.update({ githubToken: encryptSecret(t) });
-    updater.setToken(t);
-    return updater.check();
-  },
   openPath: (p) => shell.openPath(p),
   showInFolder: (p) => shell.showItemInFolder(p),
   openExternal: (url) => {
@@ -346,7 +322,8 @@ app.whenReady().then(async () => {
   setupPortalSession();
 
   const { AppUpdater } = require('./updater');
-  updater = new AppUpdater({ app, token: decryptSecret(manager.settings.get('githubToken')) });
+  if (manager.settings.get('githubToken') !== undefined) manager.settings.update({ githubToken: undefined }); // dropped in 1.8.2
+  updater = new AppUpdater({ app });
   let announced = null;
   updater.on('state', (st) => {
     send('app-update', st);

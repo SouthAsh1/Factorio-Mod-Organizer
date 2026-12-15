@@ -51,7 +51,7 @@ class Manager extends EventEmitter {
   }
 
   getSettings() {
-    const { token, githubToken, ...rest } = this.settings.values;
+    const { token, githubToken, ...rest } = this.settings.values; // githubToken: left over from 1.8.1
     return { ...rest, hasManualToken: Boolean(token) };
   }
 
