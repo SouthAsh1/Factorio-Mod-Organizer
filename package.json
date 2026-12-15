@@ -1,0 +1,71 @@
+{
+  "name": "factorio-mod-organizer",
+  "productName": "Factorio Mod Organizer",
+  "version": "1.8.0",
+  "description": "A mod organizer for Factorio: browse the mod portal, update mods, manage collections and build collections from save files.",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-tests.js",
+    "icon": "node build/make-icon.js",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "dist:portable": "electron-builder --win portable --x64 --publish never",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "build": {
+    "appId": "com.factorio-mod-organizer.app",
+    "productName": "Factorio Mod Organizer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Factorio Mod Organizer",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Factorio-Mod-Organizer-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Factorio-Mod-Organizer-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "SouthAsh1",
+        "repo": "Factorio-Mod-Organizer",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "author": "SouthAsh1",
+  "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/SouthAsh1/Factorio-Mod-Organizer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SouthAsh1/Factorio-Mod-Organizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SouthAsh1/Factorio-Mod-Organizer/issues"
+  }
+}
