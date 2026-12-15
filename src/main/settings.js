@@ -36,6 +36,7 @@ class Settings {
       installDependencies: true,
       autoCheckUpdates: true,
       autoCheckAppUpdates: true, // check GitHub for a new version of this app at startup
+      githubToken: null,         // encrypted (safeStorage) token for the private GitHub repository
       theme: null,           // { accent, background } hex colors; null = default (Factorio orange)
       uiScale: 1,            // app window zoom (0.7 - 1.75)
       windowState: null,     // { x, y, width, height, maximized } of the main window when last closed

@@ -137,7 +137,9 @@ async function test(name, fn) {
     assert.strictEqual(notesText('<h2>New</h2><ul><li>Window size is remembered</li><li>A &amp; B</li></ul>'), 'New\n\n• Window size is remembered\n• A & B');
     assert.strictEqual(notesText([{ version: '1.8.0', note: '<p>One</p>' }, { version: '1.7.5', note: 'Two' }]), 'One\n\nTwo');
     assert.strictEqual(notesText(null), '');
-    assert.match(friendlyError(new Error('Cannot find latest.yml in the latest release artifacts')), /latest\.yml/);
+    assert.match(friendlyError(new Error('Cannot find latest.yml in the latest release artifacts'), 'tok'), /latest\.yml/);
+    assert.match(friendlyError(new Error('HttpError: 404 Not Found')), /private.*token/);
+    assert.match(friendlyError(new Error('HttpError: 401 Bad credentials'), 'tok'), /rejected/);
     assert.match(friendlyError(new Error('net::ERR_INTERNET_DISCONNECTED')), /internet/);
   });
 

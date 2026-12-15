@@ -51,13 +51,13 @@ class Manager extends EventEmitter {
   }
 
   getSettings() {
-    const { token, ...rest } = this.settings.values;
+    const { token, githubToken, ...rest } = this.settings.values;
     return { ...rest, hasManualToken: Boolean(token) };
   }
 
   updateSettings(patch) {
     const allowed = ['factorioDataDir', 'modsDir', 'savesDir', 'factorioExe', 'gameVersion', 'username', 'token',
-      'keepOldVersions', 'installDependencies', 'autoCheckUpdates', 'activeCollection'];
+      'keepOldVersions', 'installDependencies', 'autoCheckUpdates', 'autoCheckAppUpdates', 'activeCollection'];
     const clean = {};
     for (const k of allowed) if (k in patch) clean[k] = patch[k];
     this.settings.update(clean);

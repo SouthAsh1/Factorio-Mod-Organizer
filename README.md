@@ -22,6 +22,11 @@ Browse and install from the mod portal, keep mods up to date, switch between mod
 
 Grab **`Factorio-Mod-Organizer-Setup-<version>.exe`** from the [latest release](https://github.com/SouthAsh1/Factorio-Mod-Organizer/releases/latest) and run it. Once installed, the app checks GitHub for new versions by itself and updates from **Settings → App updates**.
 
+While this repository is private, GitHub only shows its releases to someone signed in, so the app needs a token to see them:
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Under *Repository access*, pick **Only select repositories** and choose `SouthAsh1/Factorio-Mod-Organizer`. Under *Permissions*, set **Contents** to **Read-only**.
+3. Paste the token into **Settings → App updates → GitHub access token** and click **Save token**. It is checked with GitHub, then stored encrypted on your PC.
+
 > [!NOTE]
 > The installer isn't code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time. Click **More info → Run anyway**.
 
